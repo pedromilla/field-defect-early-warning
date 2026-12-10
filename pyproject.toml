@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fieldsignal"
+version = "0.1.0"
+description = "Early warning of field defects from NHTSA complaints, tested against later recalls."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.13"
+# Runtime deps: only what the Streamlit app needs (exported to requirements.txt).
+dependencies = [
+    "numpy==2.4.6",
+    "pandas==3.1.2",
+    "pyarrow==26.0.1",
+    "pandera==0.36.0",
+    "plotly==7.2.0",
+    "polars==2.2.0",
+    "streamlit==1.68.0",
+]
+
+[project.optional-dependencies]
+# Offline pipeline deps (download, features, training). Never installed by the app.
+pipeline = [
+    "truststore==0.10.5",
+]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fieldsignal"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

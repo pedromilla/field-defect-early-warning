@@ -23,7 +23,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install
-        run: make setup
+        run: make setup EXTRAS=pipeline,dev  # no torch/BERTopic: their tests are skipped
       - name: Lint (ruff)
         run: make lint
       - name: Tests (pytest + Streamlit AppTest smoke test)

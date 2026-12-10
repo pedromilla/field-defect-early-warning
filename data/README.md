@@ -5,7 +5,7 @@
 | Folder | In git | Content |
 |---|---|---|
 | `raw/` | no | NHTSA files as downloaded, plus `manifest.json` (URL, SHA256, size, download time). |
-| `interim/` | no | Text files extracted from the ZIPs (about 1.2 GB), read lazily. |
+| `interim/` | no | Text files extracted from the ZIPs (about 1.2 GB), read lazily; `embeddings/` cache. |
 | `processed/` | no | `complaints.parquet` and `recalls.parquet`, after scope, typing and contracts. |
 | `app/` | **yes** (< 5 MB total) | Precomputed artifacts the app reads. Larger files go to GitHub releases. |
 
@@ -39,6 +39,12 @@ snapshot it downloads in `raw/manifest.json` and reuses it while every checksum 
 
 A later download will hold more recent complaints and recalls, and NHTSA may revise past records,
 so counts can differ slightly from the ones reported here.
+
+### Model
+
+| Model | Source | License | Use |
+|---|---|---|---|
+| `sentence-transformers/all-MiniLM-L6-v2`, revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` | <https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2> | Apache 2.0 | Sentence embeddings of the cleaned narratives (CPU, 128 word pieces). |
 
 ## Attribution
 
@@ -137,6 +143,46 @@ several components).
 
 Contracts live in `src/fieldsignal/schemas.py` (pandera on Polars): unique ids, scope bounds, types,
 a failure date never after the date received, and no personal data left in `description`.
+
+### Failure modes (topics)
+
+`make features` (`src/fieldsignal/topics.py`) groups narratives into failure modes; summary in
+[`reports/topics.md`](../reports/topics.md). Encoding all narratives with MiniLM would take 7 to 12
+hours on the reference laptop (about 14–25 texts per second on CPU), so:
+
+1. A random sample of 40,000 narratives, stratified by year of receipt, is cleaned (form
+   sentences such as "THE CONTACT OWNS A …" removed), embedded and cached in `interim/embeddings/`.
+2. BERTopic (UMAP 5D + HDBSCAN, seed 42) finds 40 topics in the sample
+   (34.9% of it without a clear failure mode). Topics where most
+   narratives are about recall-remedy delays or point to an attached document are flagged as
+   administrative: 37 failure modes remain.
+3. A TF-IDF + logistic regression classifier trained on the sample's labels assigns every
+   complaint; on a held-out 5,208 sample narratives it agrees with BERTopic
+   84.4% of the time (macro F1 0.818).
+   75.8% of the 872,743 complaints get a topic.
+
+Topics and NHTSA's component field share information but are not the same partition
+(normalized mutual information 0.346): a failure mode such as "death wobble"
+spans the steering and suspension components.
+
+`processed/topics.parquet`: one row per topic from `make features`.
+
+| Column | Type | Unit | Description |
+|---|---|---|---|
+| `topic` | int | — | Topic id; -1 is "no clear failure mode" (BERTopic outliers). |
+| `label` | str | — | Top four c-TF-IDF words, without make or model names. |
+| `words` | str | — | Top ten words. |
+| `sample_size` | int | narratives | Sample narratives in the topic. |
+| `dominant_system`, `system_share` | str, float | —, share | Most frequent NHTSA top-level component in the topic and its share. |
+| `admin_share` | float | share | Sample narratives matching an administrative pattern. |
+| `failure_mode` | bool | — | False for the outlier topic (-1) and administrative topics. |
+
+`processed/complaint_topics.parquet`: one row per complaint (`complaint_id`), with `topic` (int,
+-1 when the classifier's probability is below 0.35 or the cleaned text has fewer than 5 words) and
+`topic_probability` (float).
+
+`processed/topic_map.parquet`: the embedded sample with UMAP coordinates `x`, `y` (unitless) and
+the BERTopic `topic`, for the failure-mode map.
 
 ## Synthetic data and assumptions
 

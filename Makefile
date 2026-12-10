@@ -14,16 +14,18 @@ else
   PIP_BOOTSTRAP ?=
 endif
 PY := $(BIN)/python
+# nlp (torch, sentence-transformers, BERTopic) is heavy: CI installs EXTRAS=pipeline,dev.
+EXTRAS ?= pipeline,nlp,dev
 
 .PHONY: help setup requirements data features train evaluate app test lint format all clean
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
 
-setup: ## Create .venv and install the package with pipeline and dev extras
+setup: ## Create .venv and install the package with $(EXTRAS) extras
 	$(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install --quiet --upgrade pip $(PIP_BOOTSTRAP)
-	$(PY) -m pip install --quiet -e ".[pipeline,dev]"
+	$(PY) -m pip install --quiet -e ".[$(EXTRAS)]"
 
 requirements: ## Export app requirements.txt from pyproject.toml
 	$(PY) scripts/export_requirements.py
@@ -31,7 +33,7 @@ requirements: ## Export app requirements.txt from pyproject.toml
 data: ## Download/build raw and processed data
 	$(PY) -m $(PKG) data
 
-features: ## Build features (past information only)
+features: ## Failure-mode topics: embeddings (cached), BERTopic, assignment, 2D map
 	$(PY) -m $(PKG) features
 
 train: ## Train models and baselines

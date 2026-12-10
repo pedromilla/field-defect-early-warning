@@ -1,0 +1,24 @@
+{
+  "holdout_texts": 5208,
+  "holdout_accuracy": 0.8442780337941628,
+  "holdout_macro_f1": 0.818485923540127,
+  "config": {
+    "sample_size": 40000,
+    "umap_neighbors": 15,
+    "umap_components": 5,
+    "min_cluster_size": 100,
+    "min_samples": 10,
+    "max_topics": 40,
+    "holdout": 0.2,
+    "min_probability": 0.35,
+    "seed": 42
+  },
+  "sample": 40000,
+  "topics": 40,
+  "failure_modes": 37,
+  "sample_outlier_share": 0.349025,
+  "complaints": 872743,
+  "assigned_share": 0.7577018664142823,
+  "nmi_system_sample": 0.34837968128695723,
+  "nmi_system_all": 0.3461082466853451
+}

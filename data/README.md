@@ -184,6 +184,55 @@ spans the steering and suspension components.
 `processed/topic_map.parquet`: the embedded sample with UMAP coordinates `x`, `y` (unitless) and
 the BERTopic `topic`, for the failure-mode map.
 
+### Early-warning signals
+
+`make train` (`src/fieldsignal/alerts.py`), summary in [`reports/alerts.md`](../reports/alerts.md):
+
+- **Cell:** make, model, model year and NHTSA system (first level of `component`). Systems that
+  are not components (`UNKNOWN OR OTHER`, `NONE`, …) feed the vehicle totals but are not
+  monitored: 80,308 cells.
+- **Panel:** every month from the sales start (September of model year − 1, or the first
+  complaint if earlier) to 2026-11, the last complete month of the snapshot; months
+  without complaints count as 0. Complaints are dated by receipt (when NHTSA knows them).
+- **Expected count:** Poisson GLM refitted each January on the previous 36 months, scored on the
+  year ahead from 2017-01. Features use only earlier months: the cell's own complaints
+  3 to 15 months back (a 3-month guard so an emerging defect does not raise its own baseline),
+  the same vehicle's other systems and the system's national total in the last 12 months, all
+  complaints in the last 3 months, vehicle age bins and month of the year. Out of sample its mean
+  Poisson deviance is 19% to 28% lower than the cell's own past mean each
+  year; yearly expected / observed totals range from 0.77 to 1.45
+  (2020, the pandemic drop, is the worst).
+- **Alarm:** residuals standardized with a negative binomial variance (overdispersion α from
+  0.8 to 1.4 by year, so a Poisson variance would over-alarm), floored at one complaint, and a
+  one-sided CUSUM with k = 0.5 and h = 5, fixed before looking at recalls:
+  3,612 cells (4.5%) alarm at least once.
+- **Limitation:** features look only at the past, so a new vehicle with many complaints about
+  everything can alarm in several systems in its first months.
+- **Weibull:** for 2,107 cells with 30 or more mileages, shape β of the
+  mileage at failure (MLE, location 0, 95 % interval from Var(ln β) ≈ 0.608 / n): early-life when
+  the interval is below 1, wear-out when above. Complaints report only failures (no surviving
+  vehicles, no censoring), so β describes the failure-mileage distribution, not the fleet's
+  hazard.
+
+`processed/cell_months.parquet`: one row per monitored cell and month.
+
+| Column | Type | Unit | Description |
+|---|---|---|---|
+| `make`, `model`, `model_year`, `system` | str, str, int, str | — | Cell. |
+| `month` | date | month | First day of the month of receipt. |
+| `y` | int | complaints | Complaint rows received that month (a complaint can name several systems). |
+| `mu` | float | complaints | Expected count from the GLM. |
+| `alpha` | float | — | Overdispersion of that year's fit. |
+| `residual` | float | SD | (y − mu) / max(1, sqrt(mu + α mu²)). |
+| `cusum` | float | SD | One-sided CUSUM of the residuals (k = 0.5). |
+| `alarm` | bool | — | `cusum` > 5. |
+| `volume3` | int | complaints | Baseline score: complaints in the last 3 months (this one included). |
+| `zscore` | float | SD | Baseline score: (y − mean) / max(1, SD) of the previous 12 months. |
+
+`processed/alerts.parquet`: one row per alarmed cell with `first_alarm` (date), `alarm_months`
+(int) and `peak_cusum` (float). `processed/weibull.parquet`: one row per cell with `n`, `beta`,
+`beta_lo`, `beta_hi`, `eta_miles` (Weibull scale, miles) and `pattern`.
+
 ## Synthetic data and assumptions
 
 - No synthetic data in this project so far.

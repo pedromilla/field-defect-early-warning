@@ -36,7 +36,7 @@ data: ## Download/build raw and processed data
 features: ## Failure-mode topics: embeddings (cached), BERTopic, assignment, 2D map
 	$(PY) -m $(PKG) features
 
-train: ## Train models and baselines
+train: ## Early-warning signals: rolling GLM, CUSUM, baselines, Weibull
 	$(PY) -m $(PKG) train
 
 evaluate: ## Evaluate vs baseline and write app artifacts to data/app/

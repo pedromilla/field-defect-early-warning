@@ -1,0 +1,150 @@
+{
+  "config": {
+    "train_months": 36,
+    "first_scored_year": 2017,
+    "guard": 3,
+    "base_window": 12,
+    "cusum_k": 0.5,
+    "cusum_h": 5.0,
+    "min_sd": 1.0,
+    "l2": 0.0001
+  },
+  "fits": [
+    {
+      "year": 2017,
+      "train_rows": 357997,
+      "alpha": 1.1250629539433021
+    },
+    {
+      "year": 2018,
+      "train_rows": 898372,
+      "alpha": 1.0513216985921792
+    },
+    {
+      "year": 2019,
+      "train_rows": 1506971,
+      "alpha": 1.0347622010327346
+    },
+    {
+      "year": 2020,
+      "train_rows": 1823291,
+      "alpha": 0.92319342835824
+    },
+    {
+      "year": 2021,
+      "train_rows": 2019387,
+      "alpha": 0.8979543754351782
+    },
+    {
+      "year": 2022,
+      "train_rows": 2210133,
+      "alpha": 0.8265062649329903
+    },
+    {
+      "year": 2023,
+      "train_rows": 2399156,
+      "alpha": 1.4134110659383414
+    },
+    {
+      "year": 2024,
+      "train_rows": 2585520,
+      "alpha": 1.3766582531415927
+    },
+    {
+      "year": 2025,
+      "train_rows": 2761974,
+      "alpha": 1.1599133495059606
+    },
+    {
+      "year": 2026,
+      "train_rows": 2915389,
+      "alpha": 1.1234666749490125
+    }
+  ],
+  "cells": 80308,
+  "cell_months": 7521963,
+  "first_month": "2017-01",
+  "last_month": "2026-11",
+  "alarmed_cells": 3612,
+  "alarmed_share": 0.04497683916919858,
+  "alarm_months": 72032,
+  "alarm_rate": 0.009576223653320283,
+  "calibration": [
+    {
+      "year": 2017,
+      "observed": 47458,
+      "expected": 50581.13536772967,
+      "deviance_glm": 0.3314577194844605,
+      "deviance_naive": 0.43284160285960904
+    },
+    {
+      "year": 2018,
+      "observed": 55362,
+      "expected": 52682.632963792625,
+      "deviance_glm": 0.3356703437758499,
+      "deviance_naive": 0.4541096344376209
+    },
+    {
+      "year": 2019,
+      "observed": 75053,
+      "expected": 64807.0761231353,
+      "deviance_glm": 0.36265309053252504,
+      "deviance_naive": 0.4734115058260929
+    },
+    {
+      "year": 2020,
+      "observed": 60715,
+      "expected": 87806.93310998534,
+      "deviance_glm": 0.3126040654435924,
+      "deviance_naive": 0.38452677067296104
+    },
+    {
+      "year": 2021,
+      "observed": 52182,
+      "expected": 60939.42568538843,
+      "deviance_glm": 0.27443198194304763,
+      "deviance_naive": 0.3613255677124904
+    },
+    {
+      "year": 2022,
+      "observed": 62068,
+      "expected": 47895.09867500696,
+      "deviance_glm": 0.3094639689142193,
+      "deviance_naive": 0.40847082404557655
+    },
+    {
+      "year": 2023,
+      "observed": 76842,
+      "expected": 59690.21496174421,
+      "deviance_glm": 0.3269646155752502,
+      "deviance_naive": 0.4356602975847745
+    },
+    {
+      "year": 2024,
+      "observed": 83880,
+      "expected": 99509.67290919178,
+      "deviance_glm": 0.327536153025213,
+      "deviance_naive": 0.43204626757548653
+    },
+    {
+      "year": 2025,
+      "observed": 94311,
+      "expected": 91101.3221371383,
+      "deviance_glm": 0.35275951494158886,
+      "deviance_naive": 0.47915535256411157
+    },
+    {
+      "year": 2026,
+      "observed": 95724,
+      "expected": 94892.53588583038,
+      "deviance_glm": 0.3459109122972775,
+      "deviance_naive": 0.4825530717512883
+    }
+  ],
+  "weibull_cells": 2107,
+  "weibull_patterns": {
+    "early-life": 235,
+    "random or unclear": 461,
+    "wear-out": 1411
+  }
+}

@@ -68,9 +68,11 @@ def run_features() -> dict[str, object]:
     return topics.run()
 
 
-def run_train() -> None:
-    """Train models and baselines."""
-    _not_implemented("train")
+def run_train() -> dict[str, object]:
+    """Early-warning signals: rolling GLM, CUSUM, baselines and Weibull (step 4.4)."""
+    from fieldsignal import alerts
+
+    return alerts.run()
 
 
 def run_evaluate() -> None:

@@ -25,6 +25,8 @@ dependencies = [
 # Offline pipeline deps (download, features, training). Never installed by the app.
 pipeline = [
     "truststore==0.10.5",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
 ]
 # Topic modeling (step 4.3): torch, sentence-transformers, BERTopic. Local only (heavy).
 nlp = [
@@ -33,7 +35,6 @@ nlp = [
     "bertopic==0.17.4",
     "umap-learn==0.6.0",
     "hdbscan==0.8.44",
-    "scikit-learn==1.9.1",
 ]
 dev = [
     "pytest==9.2.0",

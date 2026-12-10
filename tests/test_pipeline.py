@@ -42,4 +42,4 @@ def test_demo_app_data_roundtrip(tmp_path, monkeypatch) -> None:
 
 def test_cli_runs_stub_stage() -> None:
     """CLI accepts a known stage and returns 0."""
-    assert main(["train"]) == 0
+    assert main(["evaluate"]) == 0

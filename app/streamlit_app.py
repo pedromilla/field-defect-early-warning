@@ -5,14 +5,20 @@ Reads the precomputed tables in data/app/ (built by `make evaluate`); it never t
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 
 import polars as pl
 import streamlit as st
 
-from fieldsignal import charts, guide
-from fieldsignal.fmt import num, pct
+from fieldsignal import charts, fmt, guide, viz
+
+# Streamlit reruns this script after a push but keeps the package's modules in memory (they live
+# outside app/, so its watcher skips them): reload them so a redeploy never mixes old and new code.
+for _module in (fmt, viz, charts, guide):
+    importlib.reload(_module)
+num, pct = fmt.num, fmt.pct
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "app"
 CELL = ["make", "model", "model_year", "system"]

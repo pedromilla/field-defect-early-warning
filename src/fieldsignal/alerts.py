@@ -29,6 +29,22 @@ log = logging.getLogger(__name__)
 CELL = ["make", "model", "model_year", "system"]
 BASE_YEAR = 2015  # month index 0 = 2015-01
 NOT_A_COMPONENT = frozenset({"UNKNOWN OR OTHER", "OTHER/UNKNOWN", "OTHER/I AM NOT SURE", "NONE"})
+# NHTSA renamed components over time and both names appear in complaints and recalls:
+# one family per system so a cell's complaints and its recalls meet.
+SYSTEM_FAMILIES = {
+    "ENGINE AND ENGINE COOLING": "ENGINE",
+    "SERVICE BRAKES, HYDRAULIC": "SERVICE BRAKES",
+    "SERVICE BRAKES, AIR": "SERVICE BRAKES",
+    "SERVICE BRAKES, ELECTRIC": "SERVICE BRAKES",
+    "FUEL SYSTEM, GASOLINE": "FUEL/PROPULSION SYSTEM",
+    "FUEL SYSTEM, DIESEL": "FUEL/PROPULSION SYSTEM",
+    "FUEL SYSTEM, OTHER": "FUEL/PROPULSION SYSTEM",
+    "HYBRID PROPULSION SYSTEM": "FUEL/PROPULSION SYSTEM",
+    "VISIBILITY": "VISIBILITY/WIPER",
+    "TRACTION CONTROL SYSTEM": "ELECTRONIC STABILITY CONTROL (ESC)",
+    "COMMUNICATIONS": "COMMUNICATION",
+    "OTHER": "UNKNOWN OR OTHER",
+}
 COMPLAINTS_FILE = "complaints.parquet"
 CELL_MONTHS_FILE = "cell_months.parquet"
 ALERTS_FILE = "alerts.parquet"
@@ -55,6 +71,13 @@ class AlertConfig:
 CONFIG = AlertConfig()
 
 
+def system_family(component: pl.Expr) -> pl.Expr:
+    """First level of an NHTSA component, upper case, with old and new names merged."""
+    first = component.str.split(":").list.first().str.strip_chars().str.to_uppercase()
+    first = first.str.replace(r"^SERVICE BRAKES, HYDRAULIC;.*$", "SERVICE BRAKES, HYDRAULIC")
+    return first.replace(SYSTEM_FAMILIES)
+
+
 def month_index(date: pl.Expr) -> pl.Expr:
     """Months since 2015-01 (0-based)."""
     return (date.dt.year() - BASE_YEAR) * 12 + date.dt.month() - 1
@@ -79,12 +102,7 @@ def monthly_counts(complaints: pl.DataFrame) -> pl.DataFrame:
             "make",
             "model",
             "model_year",
-            pl.col("component")
-            .str.split(":")
-            .list.first()
-            .str.strip_chars()
-            .str.to_uppercase()
-            .alias("system"),
+            system_family(pl.col("component")).alias("system"),
             month_index(pl.col("received_date")).alias("m"),
         )
         .group_by([*CELL, "m"])
@@ -283,12 +301,7 @@ def weibull_table(complaints: pl.DataFrame, min_n: int = 30) -> pl.DataFrame:
             "make",
             "model",
             "model_year",
-            pl.col("component")
-            .str.split(":")
-            .list.first()
-            .str.strip_chars()
-            .str.to_uppercase()
-            .alias("system"),
+            system_family(pl.col("component")).alias("system"),
             "miles",
         )
         .group_by(CELL)

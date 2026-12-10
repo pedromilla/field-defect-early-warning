@@ -56,11 +56,6 @@ def run_data() -> dict[str, object]:
     return ingest.run()
 
 
-def _not_implemented(stage: str) -> None:
-    """Log that a stage still has to be implemented in the project."""
-    log.warning("stage '%s' is not implemented in the template", stage)
-
-
 def run_features() -> dict[str, object]:
     """Failure-mode topics: embed a sample, fit BERTopic, assign every complaint (step 4.3)."""
     from fieldsignal import topics  # needs the nlp extra
@@ -75,6 +70,8 @@ def run_train() -> dict[str, object]:
     return alerts.run()
 
 
-def run_evaluate() -> None:
-    """Evaluate models against the baseline and write app artifacts."""
-    _not_implemented("evaluate")
+def run_evaluate() -> dict[str, object]:
+    """Backtest against recalls, LightGBM probability and priority (step 4.5)."""
+    from fieldsignal import backtest
+
+    return backtest.run()

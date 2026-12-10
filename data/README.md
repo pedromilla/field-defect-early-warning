@@ -188,9 +188,11 @@ the BERTopic `topic`, for the failure-mode map.
 
 `make train` (`src/fieldsignal/alerts.py`), summary in [`reports/alerts.md`](../reports/alerts.md):
 
-- **Cell:** make, model, model year and NHTSA system (first level of `component`). Systems that
-  are not components (`UNKNOWN OR OTHER`, `NONE`, …) feed the vehicle totals but are not
-  monitored: 80,308 cells.
+- **Cell:** make, model, model year and NHTSA system family. NHTSA renamed components over
+  time and both names appear in complaints and recalls ("SERVICE BRAKES, HYDRAULIC" and
+  "SERVICE BRAKES", "ENGINE AND ENGINE COOLING" and "ENGINE", …), so each family merges them
+  (`alerts.SYSTEM_FAMILIES`). Families that are not components (`UNKNOWN OR OTHER`, `NONE`, …)
+  feed the vehicle totals but are not monitored: 73,854 cells.
 - **Panel:** every month from the sales start (September of model year − 1, or the first
   complaint if earlier) to 2026-11, the last complete month of the snapshot; months
   without complaints count as 0. Complaints are dated by receipt (when NHTSA knows them).
@@ -200,17 +202,18 @@ the BERTopic `topic`, for the failure-mode map.
   the same vehicle's other systems and the system's national total in the last 12 months, all
   complaints in the last 3 months, vehicle age bins and month of the year. Out of sample its mean
   Poisson deviance is 19% to 28% lower than the cell's own past mean each
-  year; yearly expected / observed totals range from 0.77 to 1.45
+  year; yearly expected / observed totals range from 0.78 to 1.44
   (2020, the pandemic drop, is the worst).
 - **Alarm:** residuals standardized with a negative binomial variance (overdispersion α from
-  0.8 to 1.4 by year, so a Poisson variance would over-alarm), floored at one complaint, and a
-  one-sided CUSUM with k = 0.5 and h = 5, fixed before looking at recalls:
-  3,612 cells (4.5%) alarm at least once.
+  0.8 to 1.4 by year, so a Poisson variance would over-alarm), floored
+  at one complaint, and a one-sided CUSUM with k = 0.5 and h = 5, fixed before looking at
+  recalls: 3,486 cells (4.7%) alarm at least once.
 - **Limitation:** features look only at the past, so a new vehicle with many complaints about
   everything can alarm in several systems in its first months.
-- **Weibull:** for 2,107 cells with 30 or more mileages, shape β of the
+- **Weibull:** for 2,120 cells with 30 or more mileages, shape β of the
   mileage at failure (MLE, location 0, 95 % interval from Var(ln β) ≈ 0.608 / n): early-life when
-  the interval is below 1, wear-out when above. Complaints report only failures (no surviving
+  the interval is below 1 (244 cells), wear-out when above
+  (1,411). Complaints report only failures (no surviving
   vehicles, no censoring), so β describes the failure-mileage distribution, not the fleet's
   hazard.
 
@@ -232,6 +235,34 @@ the BERTopic `topic`, for the failure-mode map.
 `processed/alerts.parquet`: one row per alarmed cell with `first_alarm` (date), `alarm_months`
 (int) and `peak_cusum` (float). `processed/weibull.parquet`: one row per cell with `n`, `beta`,
 `beta_lo`, `beta_hi`, `eta_miles` (Weibull scale, miles) and `pattern`.
+
+### Backtest against recalls
+
+`make evaluate` (`src/fieldsignal/backtest.py`), full table in
+[`reports/backtest.md`](../reports/backtest.md):
+
+- **Linkage:** a cell's recall date is the first Part 573 report received for its make, model,
+  model year and system family. Of 54,334 recalled cells,
+  23.4% have complaints; the rest (mostly trailers, motorhomes and
+  equipment) cannot be anticipated from complaints at all.
+- **No look-ahead:** a cell is scored only before its recall month, so complaints prompted by
+  a recall notice never count; the label of month t is "recall reported in t+1 to t+6"; the
+  LightGBM model of each year is trained only on months whose labels were known in January.
+- **Test:** 2022-01 to 2026-05, 3,055,353 cell-months, base
+  rate 0.85%. With 25 cells reviewed a month, precision is
+  12.8% for LightGBM, 7.8%
+  for the volume baseline, 7.7% for the z-score and
+  5.0% for the CUSUM ranking. LightGBM minus volume:
+  +5.0% (+1.6% to +8.2%, paired bootstrap over
+  months).
+- **Severity:** a cell's severity is its share of complaints with a crash, fire, injury or
+  death, shrunk toward the national share before the test period (10
+  pseudo-complaints). Ranking by P × severity puts the potentially most harmful cells first, but
+  it does not find more severe recalls (fire, do not drive, park outside) than P alone.
+
+`processed/backtest_scores.parquet`: test cell-months with `label`, `label_severe` and the
+score of each method. `processed/priority_latest.parquet`: the last month's cells ranked by
+`priority` with `probability`, `severity` and `drivers` (top three SHAP features).
 
 ## Synthetic data and assumptions
 

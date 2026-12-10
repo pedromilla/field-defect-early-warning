@@ -39,7 +39,7 @@ features: ## Failure-mode topics: embeddings (cached), BERTopic, assignment, 2D 
 train: ## Early-warning signals: rolling GLM, CUSUM, baselines, Weibull
 	$(PY) -m $(PKG) train
 
-evaluate: ## Evaluate vs baseline and write app artifacts to data/app/
+evaluate: ## Backtest against recalls: baselines, LightGBM, priority
 	$(PY) -m $(PKG) evaluate
 
 app: ## Run the Streamlit app locally

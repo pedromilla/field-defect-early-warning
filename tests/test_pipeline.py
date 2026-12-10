@@ -40,6 +40,7 @@ def test_demo_app_data_roundtrip(tmp_path, monkeypatch) -> None:
     pd.testing.assert_frame_equal(pipeline.load_app_data(out), pipeline.make_demo_data())
 
 
-def test_cli_runs_stub_stage() -> None:
-    """CLI accepts a known stage and returns 0."""
-    assert main(["evaluate"]) == 0
+def test_cli_rejects_an_unknown_stage() -> None:
+    """The CLI only runs the four pipeline stages."""
+    with pytest.raises(SystemExit):
+        main(["deploy"])

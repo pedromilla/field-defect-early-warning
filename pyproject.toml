@@ -27,6 +27,7 @@ pipeline = [
     "truststore==0.10.5",
     "scikit-learn==1.9.1",
     "scipy==1.17.1",
+    "lightgbm==4.7.0",
 ]
 # Topic modeling (step 4.3): torch, sentence-transformers, BERTopic. Local only (heavy).
 nlp = [

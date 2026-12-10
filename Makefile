@@ -17,7 +17,7 @@ PY := $(BIN)/python
 # nlp (torch, sentence-transformers, BERTopic) is heavy: CI installs EXTRAS=pipeline,dev.
 EXTRAS ?= pipeline,nlp,dev
 
-.PHONY: help setup requirements data features train evaluate app test lint format all clean
+.PHONY: help setup requirements data features train evaluate figures app test lint format all clean
 
 help: ## List targets
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -41,6 +41,9 @@ train: ## Early-warning signals: rolling GLM, CUSUM, baselines, Weibull
 
 evaluate: ## Backtest against recalls: baselines, LightGBM, priority
 	$(PY) -m $(PKG) evaluate
+
+figures: ## App charts as PNG in reports/figures/ (needs Chrome or Chromium)
+	$(PY) -m $(PKG).figures
 
 app: ## Run the Streamlit app locally
 	$(BIN)/streamlit run app/streamlit_app.py

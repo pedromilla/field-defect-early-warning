@@ -4,23 +4,10 @@ from __future__ import annotations
 
 from datetime import date
 
-import pandera.pandas as pa
 import pandera.polars as pap
 import polars as pl
 
 from fieldsignal.pii import LEAK_PATTERNS
-
-DEMO_SCHEMA = pa.DataFrameSchema(
-    {
-        "asset_id": pa.Column(str, pa.Check.str_matches(r"^A\d{2}$")),
-        "period": pa.Column("datetime64[ns]"),
-        "value": pa.Column(float, pa.Check.ge(0)),
-    },
-    unique=["asset_id", "period"],
-    strict=True,
-    coerce=True,
-)
-
 
 # ---------------------------------------------------------------- NHTSA tables (Polars)
 
@@ -102,4 +89,40 @@ RECALLS_SCHEMA = pap.DataFrameSchema(
     },
     strict=True,
     ordered=True,
+)
+
+
+# ---------------------------------------------------------------- app tables (data/app)
+
+APP_FAILURE_MAP_SCHEMA = pap.DataFrameSchema(
+    {
+        "x": pap.Column(pl.Float32),
+        "y": pap.Column(pl.Float32),
+        "topic": pap.Column(pl.Int64),
+        "label": pap.Column(pl.String),
+        "failure_mode": pap.Column(pl.Boolean),
+        "system": pap.Column(pl.String),
+        "model_year": _YEAR,
+        "excerpt": pap.Column(
+            pl.String,
+            [pap.Check.str_length(max_value=200), *_NO_LEAKS],  # restriction: 200 characters
+            nullable=True,
+        ),
+    },
+    strict=True,
+)
+APP_TOPK_SCHEMA = pap.DataFrameSchema(
+    {
+        "rank": pap.Column(pl.UInt32, pap.Check.ge(1), unique=True),
+        "make": pap.Column(pl.String),
+        "model": pap.Column(pl.String),
+        "model_year": _YEAR,
+        "system": pap.Column(pl.String),
+        "probability": pap.Column(pl.Float64, pap.Check.in_range(0, 1)),
+        "severity": pap.Column(pl.Float64, pap.Check.in_range(0, 1)),
+        "priority": pap.Column(pl.Float64, pap.Check.ge(0)),
+        "cusum": pap.Column(pl.Float32, pap.Check.ge(0)),
+        "drivers": pap.Column(pl.String),
+    },
+    strict=True,
 )

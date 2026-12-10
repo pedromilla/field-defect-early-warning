@@ -1,0 +1,265 @@
+{
+  "last_month": "2026-11",
+  "backtest": {
+    "link": {
+      "recall_records": 184665,
+      "recalled_cells": 54334,
+      "monitored_recalled_cells": 12709,
+      "monitored_share": 0.23390510545882873
+    },
+    "test_first": "2022-01",
+    "test_last": "2026-05",
+    "evaluation": {
+      "recalls_evaluated": 3691,
+      "severe_recalls_evaluated": 751,
+      "methods": {
+        "cusum": {
+          "k10": {
+            "precision": 0.0509433962264151,
+            "precision_severe": 0.0,
+            "detected": 7,
+            "detected_share": 0.001896505012191818,
+            "median_lead_months": 8.0
+          },
+          "k25": {
+            "precision": 0.04981132075471699,
+            "precision_severe": 0.0,
+            "detected": 15,
+            "detected_share": 0.00406393931183961,
+            "median_lead_months": 9.0
+          },
+          "k50": {
+            "precision": 0.03773584905660379,
+            "precision_severe": 0.0,
+            "detected": 25,
+            "detected_share": 0.00677323218639935,
+            "median_lead_months": 5.0
+          }
+        },
+        "volume3": {
+          "k10": {
+            "precision": 0.09999999999999999,
+            "precision_severe": 0.0,
+            "detected": 22,
+            "detected_share": 0.005960444324031428,
+            "median_lead_months": 7.5
+          },
+          "k25": {
+            "precision": 0.07773584905660381,
+            "precision_severe": 0.0,
+            "detected": 46,
+            "detected_share": 0.012462747222974803,
+            "median_lead_months": 5.5
+          },
+          "k50": {
+            "precision": 0.0637735849056604,
+            "precision_severe": 0.0,
+            "detected": 66,
+            "detected_share": 0.017881332972094283,
+            "median_lead_months": 5.5
+          }
+        },
+        "zscore": {
+          "k10": {
+            "precision": 0.08113207547169812,
+            "precision_severe": 0.0037735849056603774,
+            "detected": 55,
+            "detected_share": 0.014901110810078569,
+            "median_lead_months": 4.0
+          },
+          "k25": {
+            "precision": 0.07698113207547173,
+            "precision_severe": 0.004528301886792453,
+            "detected": 108,
+            "detected_share": 0.02926036304524519,
+            "median_lead_months": 4.0
+          },
+          "k50": {
+            "precision": 0.06754716981132079,
+            "precision_severe": 0.0033962264150943396,
+            "detected": 172,
+            "detected_share": 0.04659983744242752,
+            "median_lead_months": 4.0
+          }
+        },
+        "probability": {
+          "k10": {
+            "precision": 0.15849056603773579,
+            "precision_severe": 0.04528301886792453,
+            "detected": 41,
+            "detected_share": 0.011108100785694934,
+            "median_lead_months": 5.0
+          },
+          "k25": {
+            "precision": 0.1275471698113208,
+            "precision_severe": 0.03773584905660377,
+            "detected": 68,
+            "detected_share": 0.01842319154700623,
+            "median_lead_months": 5.0
+          },
+          "k50": {
+            "precision": 0.11433962264150943,
+            "precision_severe": 0.029433962264150956,
+            "detected": 134,
+            "detected_share": 0.03630452451910052,
+            "median_lead_months": 6.0
+          }
+        },
+        "priority": {
+          "k10": {
+            "precision": 0.06792452830188682,
+            "precision_severe": 0.011320754716981131,
+            "detected": 20,
+            "detected_share": 0.00541858574911948,
+            "median_lead_months": 8.0
+          },
+          "k25": {
+            "precision": 0.09433962264150948,
+            "precision_severe": 0.025660377358490572,
+            "detected": 57,
+            "detected_share": 0.015442969384990518,
+            "median_lead_months": 6.0
+          },
+          "k50": {
+            "precision": 0.08566037735849058,
+            "precision_severe": 0.021132075471698118,
+            "detected": 98,
+            "detected_share": 0.02655107017068545,
+            "median_lead_months": 6.5
+          }
+        }
+      },
+      "prevalence": 0.008513909849369287,
+      "comparisons": [
+        {
+          "a": "probability",
+          "b": "volume3",
+          "k": 25,
+          "difference": 0.049811320754716976,
+          "ci_low": 0.015849056603773583,
+          "ci_high": 0.08226415094339623,
+          "months": 53
+        },
+        {
+          "a": "cusum",
+          "b": "volume3",
+          "k": 25,
+          "difference": -0.027924528301886797,
+          "ci_low": -0.048320754716981135,
+          "ci_high": -0.011301886792452757,
+          "months": 53
+        },
+        {
+          "a": "priority",
+          "b": "probability",
+          "k": 25,
+          "difference": -0.03320754716981132,
+          "ci_low": -0.04981132075471699,
+          "ci_high": -0.016603773584905657,
+          "months": 53
+        }
+      ]
+    },
+    "threshold": {
+      "alarmed_cell_months_per_month": 400.49056603773585,
+      "recalls_detected": 167,
+      "recalls_detected_share": 0.04524519100514766,
+      "median_lead_months": 6.0,
+      "alarm_onsets": 1793,
+      "onsets_followed_by_recall_6m": 0.0630228667038483
+    },
+    "shap": [
+      {
+        "feature": "age",
+        "mean_abs_shap": 0.841530237899283
+      },
+      {
+        "feature": "system_code",
+        "mean_abs_shap": 0.762497164930041
+      },
+      {
+        "feature": "log_total",
+        "mean_abs_shap": 0.20174155288773937
+      },
+      {
+        "feature": "make_recalls24",
+        "mean_abs_shap": 0.15224240144324402
+      },
+      {
+        "feature": "model_year",
+        "mean_abs_shap": 0.15007307674646028
+      },
+      {
+        "feature": "vehicle_recalls",
+        "mean_abs_shap": 0.1397037109193514
+      },
+      {
+        "feature": "mu",
+        "mean_abs_shap": 0.08357322099200222
+      },
+      {
+        "feature": "zscore",
+        "mean_abs_shap": 0.08123195856087238
+      },
+      {
+        "feature": "severity",
+        "mean_abs_shap": 0.05221955780179206
+      },
+      {
+        "feature": "volume3",
+        "mean_abs_shap": 0.04747249695881177
+      },
+      {
+        "feature": "cusum",
+        "mean_abs_shap": 0.031433694779271604
+      },
+      {
+        "feature": "residual",
+        "mean_abs_shap": 0.02746716501538083
+      },
+      {
+        "feature": "severe12",
+        "mean_abs_shap": 0.009943401385691044
+      },
+      {
+        "feature": "y",
+        "mean_abs_shap": 0.0010759198848681235
+      }
+    ],
+    "config": {
+      "horizon": 6,
+      "test_start": "2022-01",
+      "ks": [
+        10,
+        25,
+        50
+      ],
+      "headline_k": 25,
+      "lookback": 12,
+      "shrink": 10.0,
+      "negative_rate": 0.1,
+      "seed": 42
+    }
+  },
+  "alerts": {
+    "cells": 73854,
+    "alarmed_cells": 3486,
+    "alarmed_share": 0.04720123486879519,
+    "first_month": "2017-01",
+    "last_month": "2026-11",
+    "weibull_cells": 2120,
+    "weibull_patterns": {
+      "early-life": 244,
+      "random or unclear": 465,
+      "wear-out": 1411
+    }
+  },
+  "topics": {
+    "sample": 40000,
+    "topics": 40,
+    "failure_modes": 37,
+    "holdout_accuracy": 0.8442780337941628,
+    "assigned_share": 0.7577018664142823,
+    "complaints": 872743
+  }
+}

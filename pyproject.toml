@@ -28,6 +28,7 @@ pipeline = [
     "scikit-learn==1.9.1",
     "scipy==1.17.1",
     "lightgbm==4.7.0",
+    "kaleido==1.5.2",  # make figures (needs Chrome or Chromium)
 ]
 # Topic modeling (step 4.3): torch, sentence-transformers, BERTopic. Local only (heavy).
 nlp = [

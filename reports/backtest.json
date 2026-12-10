@@ -124,15 +124,15 @@
       },
       "probability": {
         "k10": {
-          "precision": 0.1584905660377358,
-          "precision_severe": 0.045283018867924546,
+          "precision": 0.15849056603773579,
+          "precision_severe": 0.04528301886792453,
           "detected": 41,
           "detected_share": 0.011108100785694934,
           "median_lead_months": 5.0
         },
         "k25": {
-          "precision": 0.12754716981132083,
-          "precision_severe": 0.03773584905660378,
+          "precision": 0.1275471698113208,
+          "precision_severe": 0.03773584905660377,
           "detected": 68,
           "detected_share": 0.01842319154700623,
           "median_lead_months": 5.0
@@ -147,14 +147,14 @@
       },
       "priority": {
         "k10": {
-          "precision": 0.06792452830188683,
+          "precision": 0.06792452830188682,
           "precision_severe": 0.011320754716981131,
           "detected": 20,
           "detected_share": 0.00541858574911948,
           "median_lead_months": 8.0
         },
         "k25": {
-          "precision": 0.0943396226415095,
+          "precision": 0.09433962264150948,
           "precision_severe": 0.025660377358490572,
           "detected": 57,
           "detected_share": 0.015442969384990518,

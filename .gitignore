@@ -29,3 +29,6 @@ models/
 Thumbs.db
 .vscode/
 .idea/
+
+# Static report (built in CI by scripts/build_report.py)
+report/

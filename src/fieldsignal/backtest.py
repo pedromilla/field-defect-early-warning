@@ -44,9 +44,21 @@ METHOD_LABEL = {
     "priority": "Priority = P x severity",
 }
 FEATURES = (
-    "y", "mu", "residual", "cusum", "volume3", "zscore", "log_total", "age", "model_year",
-    "severity", "severe12", "vehicle_recalls", "make_recalls24", "system_code",
-)  # fmt: skip
+    "y",
+    "mu",
+    "residual",
+    "cusum",
+    "volume3",
+    "zscore",
+    "log_total",
+    "age",
+    "model_year",
+    "severity",
+    "severe12",
+    "vehicle_recalls",
+    "make_recalls24",
+    "system_code",
+)
 
 
 @dataclass(frozen=True)
@@ -146,8 +158,11 @@ def add_features(
     )
     rows = rows.with_columns(m12=pl.col("m") - 12).join_asof(
         cum.select(*CELL, pl.col("m").alias("mm"), pl.col("sev_cum").alias("sev_cum12")),
-        left_on="m12", right_on="mm", by=CELL, strategy="backward",
-    )  # fmt: skip
+        left_on="m12",
+        right_on="mm",
+        by=CELL,
+        strategy="backward",
+    )
     total, sev_total = pl.col("cnt_cum").fill_null(0), pl.col("sev_cum").fill_null(0)
     rows = rows.with_columns(
         log_total=total.log1p(),
@@ -159,31 +174,57 @@ def add_features(
     # Recalls already reported (any system) for the same vehicle, and by the make in 24 months.
     vehicle = ["make", "model", "model_year"]
     by_vehicle = (
-        events_all.group_by([*vehicle, "rm"]).agg(n=pl.len()).sort([*vehicle, "rm"])
-        .with_columns(vehicle_recalls=pl.col("n").cum_sum().over(vehicle)).sort("rm")
-    )  # fmt: skip
+        events_all.group_by([*vehicle, "rm"])
+        .agg(n=pl.len())
+        .sort([*vehicle, "rm"])
+        .with_columns(vehicle_recalls=pl.col("n").cum_sum().over(vehicle))
+        .sort("rm")
+    )
     make_cum = (
-        events_all.group_by(["make", "rm"]).agg(n=pl.len()).sort(["make", "rm"])
-        .with_columns(cum=pl.col("n").cum_sum().over("make")).sort("rm")
-    )  # fmt: skip
+        events_all.group_by(["make", "rm"])
+        .agg(n=pl.len())
+        .sort(["make", "rm"])
+        .with_columns(cum=pl.col("n").cum_sum().over("make"))
+        .sort("rm")
+    )
     rows = rows.join_asof(
         by_vehicle.select(*vehicle, "rm", "vehicle_recalls"),
-        left_on="m", right_on="rm", by=vehicle, strategy="backward",
-    )  # fmt: skip
+        left_on="m",
+        right_on="rm",
+        by=vehicle,
+        strategy="backward",
+    )
     rows = rows.join_asof(
         make_cum.select("make", pl.col("rm").alias("rm_a"), pl.col("cum").alias("make_all")),
-        left_on="m", right_on="rm_a", by="make", strategy="backward",
-    )  # fmt: skip
+        left_on="m",
+        right_on="rm_a",
+        by="make",
+        strategy="backward",
+    )
     rows = rows.with_columns(m24=pl.col("m") - 24).join_asof(
         make_cum.select("make", pl.col("rm").alias("rm_b"), pl.col("cum").alias("make_old")),
-        left_on="m24", right_on="rm_b", by="make", strategy="backward",
-    )  # fmt: skip
+        left_on="m24",
+        right_on="rm_b",
+        by="make",
+        strategy="backward",
+    )
     rows = rows.with_columns(
         pl.col("vehicle_recalls").fill_null(0),
         make_recalls24=pl.col("make_all").fill_null(0) - pl.col("make_old").fill_null(0),
     )
-    drop = ["cnt_cum", "sev_cum", "sev_cum12", "m12", "mm", "make_all", "make_old", "m24",
-            "rm_right", "rm_a", "rm_b"]  # fmt: skip
+    drop = [
+        "cnt_cum",
+        "sev_cum",
+        "sev_cum12",
+        "m12",
+        "mm",
+        "make_all",
+        "make_old",
+        "m24",
+        "rm_right",
+        "rm_a",
+        "rm_b",
+    ]
     return rows.drop(drop, strict=False).sort(["m", *CELL])
 
 
@@ -211,8 +252,14 @@ def train_lgbm(train: pl.DataFrame, cfg: BacktestConfig = CONFIG):
     keep = label | (rng.random(len(label)) < cfg.negative_rate)
     weight = np.where(label[keep], 1.0, 1.0 / cfg.negative_rate)
     x = train.select(FEATURES).to_numpy()[keep]
-    data = lgb.Dataset(x, label[keep].astype(int), weight=weight, feature_name=list(FEATURES),
-                       categorical_feature=["system_code"], free_raw_data=True)  # fmt: skip
+    data = lgb.Dataset(
+        x,
+        label[keep].astype(int),
+        weight=weight,
+        feature_name=list(FEATURES),
+        categorical_feature=["system_code"],
+        free_raw_data=True,
+    )
     return lgb.train(_lgbm_params(cfg.seed), data, num_boost_round=300)
 
 
@@ -227,10 +274,19 @@ def rolling_probability(rows: pl.DataFrame, cfg: BacktestConfig = CONFIG):
         booster = train_lgbm(train, cfg)
         p = booster.predict(test.select(FEATURES).to_numpy())
         parts.append(test.with_columns(probability=pl.Series(p)))
-        fits.append({"year": BASE_YEAR + y0 // 12, "train_rows": train.height,
-                     "train_positives": int(train["label"].sum())})  # fmt: skip
-        log.info("LightGBM %d: %d rows, %d positives", fits[-1]["year"], train.height,
-                 fits[-1]["train_positives"])  # fmt: skip
+        fits.append(
+            {
+                "year": BASE_YEAR + y0 // 12,
+                "train_rows": train.height,
+                "train_positives": int(train["label"].sum()),
+            }
+        )
+        log.info(
+            "LightGBM %d: %d rows, %d positives",
+            fits[-1]["year"],
+            train.height,
+            fits[-1]["train_positives"],
+        )
     return pl.concat(parts), fits
 
 
@@ -261,12 +317,21 @@ def paired_difference(scored: pl.DataFrame, a: str, b: str, k: int, seed: int = 
     rng = np.random.default_rng(seed)
     boots = rng.choice(diff, size=(4000, len(diff)), replace=True).mean(axis=1)
     lo, hi = np.percentile(boots, [2.5, 97.5])
-    return {"a": a, "b": b, "k": k, "difference": float(diff.mean()),
-            "ci_low": float(lo), "ci_high": float(hi), "months": len(diff)}  # fmt: skip
+    return {
+        "a": a,
+        "b": b,
+        "k": k,
+        "difference": float(diff.mean()),
+        "ci_low": float(lo),
+        "ci_high": float(hi),
+        "months": len(diff),
+    }
 
 
-def detection(scored: pl.DataFrame, events: pl.DataFrame, method: str, k: int, lookback: int):
-    """Recalls whose cell reached the top k within `lookback` months before the recall."""
+def detections(
+    scored: pl.DataFrame, events: pl.DataFrame, method: str, k: int, lookback: int
+) -> pl.DataFrame:
+    """One row per detected recall: first top-k month in the look-back window and the lead."""
     ranked = (
         scored.sort([method, *CELL], descending=[True, *[False] * len(CELL)], nulls_last=True)
         .group_by("m", maintain_order=True)
@@ -275,7 +340,16 @@ def detection(scored: pl.DataFrame, events: pl.DataFrame, method: str, k: int, l
     flagged = ranked.join(events.select(*CELL, "rm"), on=CELL).filter(
         pl.col("m").is_between(pl.col("rm") - lookback, pl.col("rm") - 1)
     )
-    first = flagged.group_by(CELL).agg(lead=(pl.col("rm") - pl.col("m")).max())
+    return (
+        flagged.group_by([*CELL, "rm"])
+        .agg(first_flag=pl.col("m").min())
+        .with_columns(lead=pl.col("rm") - pl.col("first_flag"))
+    )
+
+
+def detection(scored: pl.DataFrame, events: pl.DataFrame, method: str, k: int, lookback: int):
+    """Number of detected recalls and their median lead in months."""
+    first = detections(scored, events, method, k, lookback)
     return first.height, (float(first["lead"].median()) if first.height else None)
 
 
@@ -290,8 +364,11 @@ def eligible_recalls(scored: pl.DataFrame, events: pl.DataFrame, lookback: int):
 def evaluate(scored: pl.DataFrame, events: pl.DataFrame, cfg: BacktestConfig = CONFIG) -> dict:
     """Precision@k (any and severe recalls), detected recalls and median lead per method."""
     eligible = eligible_recalls(scored, events, cfg.lookback)
-    out = {"recalls_evaluated": eligible.height,
-           "severe_recalls_evaluated": int(eligible["severe"].sum()), "methods": {}}  # fmt: skip
+    out = {
+        "recalls_evaluated": eligible.height,
+        "severe_recalls_evaluated": int(eligible["severe"].sum()),
+        "methods": {},
+    }
     for method in METHODS:
         res = {}
         for k in cfg.ks:
@@ -345,8 +422,8 @@ def shap_summary(booster, rows: pl.DataFrame, n: int = 50_000, seed: int = SEED)
     )
 
 
-def latest_priority(booster, rows: pl.DataFrame, top: int = 200) -> pl.DataFrame:
-    """Ranked cells of the last month with P, severity, priority and their top SHAP drivers."""
+def latest_priority(booster, rows: pl.DataFrame) -> pl.DataFrame:
+    """Every cell of the last month ranked by priority, with P, severity and top SHAP drivers."""
     last = rows.filter(pl.col("m") == rows["m"].max())
     x = last.select(FEATURES).to_numpy()
     p = booster.predict(x)
@@ -356,10 +433,8 @@ def latest_priority(booster, rows: pl.DataFrame, top: int = 200) -> pl.DataFrame
     out = last.select(*CELL, "month", "y", "cusum", "severity").with_columns(
         probability=pl.Series(p), drivers=pl.Series(drivers)
     )
-    return (
-        out.with_columns(priority=pl.col("probability") * pl.col("severity"))
-        .sort("priority", descending=True)
-        .head(top)
+    return out.with_columns(priority=pl.col("probability") * pl.col("severity")).sort(
+        "priority", descending=True
     )
 
 
@@ -394,9 +469,13 @@ def report(metrics: dict, cfg: BacktestConfig = CONFIG) -> str:
             f"| {METHOD_LABEL[method]} | {r['precision']:.1%} | {r['precision_severe']:.1%} | "
             f"{r['detected']:,} ({r['detected_share']:.1%}) | {lead} |"
         )
-    lines += ["", "Precision by capacity (any recall):", "", "| Method | "
-              + " | ".join(f"k = {x}" for x in cfg.ks) + " |",
-              "|---|" + "--:|" * len(cfg.ks)]  # fmt: skip
+    lines += [
+        "",
+        "Precision by capacity (any recall):",
+        "",
+        "| Method | " + " | ".join(f"k = {x}" for x in cfg.ks) + " |",
+        "|---|" + "--:|" * len(cfg.ks),
+    ]
     for method, res in metrics["evaluation"]["methods"].items():
         cells = " | ".join(f"{res[f'k{x}']['precision']:.1%}" for x in cfg.ks)
         lines.append(f"| {METHOD_LABEL[method]} | {cells} |")
@@ -438,9 +517,18 @@ def run(processed_dir: Path = PROCESSED, reports_dir: Path = REPORTS, cfg=CONFIG
     recalls = pl.read_parquet(processed_dir / RECALLS_FILE)
     complaints = pl.read_parquet(
         processed_dir / COMPLAINTS_FILE,
-        columns=["make", "model", "model_year", "component", "received_date",
-                 "crash", "fire", "injured", "deaths"],
-    )  # fmt: skip
+        columns=[
+            "make",
+            "model",
+            "model_year",
+            "component",
+            "received_date",
+            "crash",
+            "fire",
+            "injured",
+            "deaths",
+        ],
+    )
     cell_months = pl.read_parquet(processed_dir / CELL_MONTHS_FILE)
     events = recall_events(recalls)
     monitored = cell_months.select(CELL).unique()
@@ -477,8 +565,18 @@ def run(processed_dir: Path = PROCESSED, reports_dir: Path = REPORTS, cfg=CONFIG
         "shap": shap_summary(final, labeled),
         "latest_month": priority.select(month(pl.col("month").max())).item(),
     }
-    keep = [*CELL, "month", "label", "label_severe", "cusum", "volume3", "zscore",
-            "probability", "severity", "priority"]  # fmt: skip
+    keep = [
+        *CELL,
+        "month",
+        "label",
+        "label_severe",
+        "cusum",
+        "volume3",
+        "zscore",
+        "probability",
+        "severity",
+        "priority",
+    ]
     test.select(keep).write_parquet(processed_dir / SCORES_FILE)
     priority.write_parquet(processed_dir / PRIORITY_FILE)
     reports_dir.mkdir(parents=True, exist_ok=True)

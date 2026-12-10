@@ -8,6 +8,8 @@ import pandera.pandas as pa
 import pandera.polars as pap
 import polars as pl
 
+from fieldsignal.pii import LEAK_PATTERNS
+
 DEMO_SCHEMA = pa.DataFrameSchema(
     {
         "asset_id": pa.Column(str, pa.Check.str_matches(r"^A\d{2}$")),
@@ -27,6 +29,19 @@ _FLAG = pap.Column(pl.Boolean, nullable=True)
 _COUNT = pap.Column(pl.Int64, pap.Check.ge(0), nullable=True)
 _DATE = pap.Column(pl.Date, nullable=True)
 _TEXT = pap.Column(pl.String, nullable=True)
+
+
+def _no_match(pattern: str, name: str) -> pap.Check:
+    """Column check: no value contains the pattern (personal data left after redaction)."""
+    return pap.Check(
+        lambda data: data.lazyframe.select(
+            ~pl.col(data.key).str.contains(pattern).fill_null(False)
+        ),
+        name=f"no_{name}",
+    )
+
+
+_NO_LEAKS = [_no_match(pattern, name) for name, pattern in LEAK_PATTERNS.items()]
 
 COMPLAINTS_SCHEMA = pap.DataFrameSchema(
     {
@@ -49,7 +64,8 @@ COMPLAINTS_SCHEMA = pap.DataFrameSchema(
         "police_report": _FLAG,
         "complaint_type": _TEXT,
         "product_type": pap.Column(pl.String, pap.Check.eq("V")),
-        "description": _TEXT,
+        "description": pap.Column(pl.String, _NO_LEAKS, nullable=True),
+        "pii_redactions": pap.Column(pl.Int32, pap.Check.ge(0)),
     },
     checks=[
         pap.Check(

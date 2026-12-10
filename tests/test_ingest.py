@@ -11,7 +11,7 @@ import pandera.errors
 import polars as pl
 import pytest
 
-from fieldsignal import ingest
+from fieldsignal import ingest, pii
 from fieldsignal.schemas import COMPLAINTS_SCHEMA, RECALLS_SCHEMA
 
 
@@ -98,7 +98,7 @@ def test_complaints_scope_types_and_privacy(flat) -> None:
     assert first["description"] == 'THE "ENGINE" STALLED.'  # quotes are text, not quoting
     assert cmpl["fail_date"].to_list()[1:] == [None, None]
     assert cmpl.row(2, named=True)["crash"] is None and cmpl.row(2, named=True)["miles"] is None
-    COMPLAINTS_SCHEMA.validate(cmpl)
+    COMPLAINTS_SCHEMA.validate(pii.redact(cmpl)[0])
 
 
 def test_recalls_scope_and_yes_no_flags(flat) -> None:
@@ -118,6 +118,7 @@ def test_personal_fields_are_never_selected() -> None:
 
 def test_contract_rejects_duplicates_and_fail_after_receipt(flat) -> None:
     cmpl = ingest.complaints(ingest.scan_flat(flat[0], ingest.CMPL_FIELDS)).collect()
+    cmpl = pii.redact(cmpl)[0]
     with pytest.raises(pandera.errors.SchemaError):
         COMPLAINTS_SCHEMA.validate(pl.concat([cmpl, cmpl.head(1)]))
     late = cmpl.with_columns(fail_date=pl.col("received_date") + pl.duration(days=1))
@@ -160,3 +161,32 @@ def test_extract_writes_the_member_once(tmp_path) -> None:
     mtime = out.stat().st_mtime_ns
     assert out.read_text(encoding="utf-8") == "x\ty\n"
     assert ingest.extract(zpath, tmp_path / "interim").stat().st_mtime_ns == mtime
+
+
+def test_run_writes_redacted_tables_without_personal_fields(flat, tmp_path, monkeypatch) -> None:
+    """End to end on synthetic ZIPs: scope, redaction, contracts and the two Parquet files."""
+    raw, interim, processed = tmp_path / "raw", tmp_path / "interim", tmp_path / "processed"
+    raw.mkdir()
+    others = [tmp_path / f"other{i}.txt" for i in range(len(ingest.COMPLAINT_ZIPS) - 1)]
+    for path in others:  # one complaint each, received before the scope starts
+        path.write_text(_complaint("99", LDATE="20100101") + "\n", encoding="utf-8")
+    pii_row = _complaint("8", CDESCR="CALL ME AT (555) 123-4567 OR JANE@EXAMPLE.COM. *TR")
+    flat[0].write_text(flat[0].read_text(encoding="utf-8") + pii_row + "\n", encoding="utf-8")
+    sources = [flat[0], *others, flat[1]]
+    for rel, src in zip((*ingest.COMPLAINT_ZIPS, ingest.RECALL_ZIP), sources, strict=True):
+        name = rel.split("/")[-1]
+        with zipfile.ZipFile(raw / name, "w") as zf:
+            zf.write(src, name.replace(".zip", ".txt"))
+    monkeypatch.setattr(ingest, "snapshot", lambda *_: {})
+    summary = ingest.run(raw, interim, processed)
+    assert (summary["complaints"], summary["recall_records"], summary["redacted_complaints"]) == (
+        4,
+        1,
+        1,
+    )
+    cmpl = pl.read_parquet(processed / ingest.COMPLAINTS_FILE)
+    assert not {"city", "vin", "dealer_tel", "vehicle_operator"} & set(cmpl.columns)
+    row = cmpl.filter(pl.col("complaint_id") == "8").row(0, named=True)
+    assert row["description"] == "CALL ME AT [phone] OR [email]."
+    assert row["pii_redactions"] == 3
+    assert "JANE" not in " ".join(cmpl["description"].drop_nulls().to_list())

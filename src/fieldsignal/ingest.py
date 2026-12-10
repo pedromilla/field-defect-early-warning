@@ -20,6 +20,7 @@ from pathlib import Path
 
 import polars as pl
 
+from fieldsignal import pii
 from fieldsignal.config import INTERIM, PROCESSED, RAW
 from fieldsignal.io import download, sha256sum
 from fieldsignal.schemas import COMPLAINTS_SCHEMA, RECALLS_SCHEMA
@@ -303,6 +304,7 @@ def summarize(cmpl: pl.DataFrame, rcl: pl.DataFrame) -> dict[str, object]:
         "makes": cmpl["make"].n_unique(),
         "recall_records": rcl.height,
         "recall_campaigns": rcl["campaign_number"].n_unique(),
+        "redacted_complaints": int((cmpl["pii_redactions"] > 0).sum()),
     }
 
 
@@ -312,12 +314,14 @@ def run(
     processed_dir: Path = PROCESSED,
     refresh: bool = False,
 ) -> dict[str, object]:
-    """Snapshot, extract, scan lazily, scope, validate and write the two Parquet tables."""
+    """Snapshot, extract, scan lazily, scope, redact, validate and write the Parquet tables."""
     snapshot(raw_dir, refresh)
     texts = [extract(raw_dir / rel.split("/")[-1], interim_dir) for rel in COMPLAINT_ZIPS]
     cmpl = complaints(scan_flat(texts, CMPL_FIELDS)).collect(engine="streaming")
     rcl_text = extract(raw_dir / RECALL_ZIP.split("/")[-1], interim_dir)
     rcl = recalls(scan_flat(rcl_text, RCL_FIELDS)).collect(engine="streaming")
+    cmpl, redactions = pii.redact(cmpl)
+    log.info("redactions per rule (rows, matches): %s", redactions)
     cmpl, rcl = COMPLAINTS_SCHEMA.validate(cmpl), RECALLS_SCHEMA.validate(rcl)
     processed_dir.mkdir(parents=True, exist_ok=True)
     cmpl.write_parquet(processed_dir / COMPLAINTS_FILE)

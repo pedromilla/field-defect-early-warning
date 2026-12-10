@@ -64,9 +64,34 @@ component) in **10,406 campaigns**, reports received from 2015-01-05 to 2026-12-
 
 The complaint file has personal fields: consumer city, partial VIN, dealer name, telephone, city
 and ZIP, and (since April 2026) the vehicle operator's name. They are never selected, so they never
-reach `processed/`. The consumer and incident states are dropped too. The free-text description
-(`description`) can still contain personal data; step 4.2 filters it before any excerpt is shown,
-and the project never republishes full narratives (excerpts of at most 200 characters).
+reach `processed/`. The consumer and incident states are dropped too.
+
+The narrative (`description`) is redacted before it is written (`src/fieldsignal/pii.py`):
+whitespace is collapsed, then regular expressions replace personal data with a placeholder. A fast
+Polars prefilter, tested to be a superset of each rule, picks the rows each rule rewrites. Snapshot
+above, 872,743 narratives:
+
+| Rule | Replaced by | Narratives | Matches |
+|---|---|--:|--:|
+| E-mail address | `[email]` | 278 | 303 |
+| URL | `[url]` | 6,180 | 8,306 |
+| Code after the word VIN | `VIN [vin]` | 48 | 48 |
+| 17-character VIN | `[vin]` | 242 | 265 |
+| Case, claim or reference number (5+ digits) | `CASE NUMBER: [case]` | 4,868 | 5,068 |
+| Digit run of 12–19 digits (cards, accounts) | `[number]` | 117 | 140 |
+| Phone number | `[phone]` | 23,239 | 24,957 |
+| Street address (number, 1–3 words, street suffix) | `[address]` | 26,747 | 28,007 |
+| Name after a title (Mr., Mrs., Ms., Dr.) | `[name]` | 590 | 767 |
+| NHTSA analyst initials (`*TR`) | removed | 46,271 | 69,011 |
+
+In total 85,459 narratives (9.8 %) had at least one replacement (`pii_redactions` > 0). The data
+contract rejects any narrative that still contains an e-mail address, a URL, a formatted phone
+number or a 12–19 digit run. NHTSA's own redactions (`XXX`) are kept.
+
+**Limits.** Names without a title, nicknames and free-form places are not detected (no NER model),
+so the project never republishes full narratives: the app shows excerpts of at most 200 characters
+(`pii.excerpt`), cut at a word boundary and never inside a placeholder. Phone numbers of businesses
+(dealers, manufacturers) are redacted too, because a rule cannot tell them apart.
 
 ## Data dictionary
 
@@ -89,7 +114,8 @@ several components).
 | `medical_attention`, `towed`, `police_report` | bool | — | `MEDICAL_ATTN`, `VEHICLES_TOWED_YN`, `POLICE_RPT_YN` | Yes/no answers; null when blank. |
 | `complaint_type` | str | — | `CMPL_TYPE` | Source code (for example `IVOQ`, NHTSA web site). |
 | `product_type` | str | — | `PROD_TYPE` | Always `V`. |
-| `description` | str | characters | `CDESCR` | Free text, up to 2,048 characters. Not filtered yet (step 4.2). |
+| `description` | str | characters | `CDESCR` | Free text, up to 2,048 characters, redacted (see Privacy); null in 4 rows. |
+| `pii_redactions` | int | count | — | Replacements made in `description` by the redaction rules. |
 
 `processed/recalls.parquet`: one row per campaign, make, model, model year and component.
 
@@ -110,7 +136,7 @@ several components).
 | `do_not_drive`, `park_outside` | bool | — | `DO_NOT_DRIVE`, `PARK_OUTSIDE` | Consumer advisories (source values `Yes`/`No`). |
 
 Contracts live in `src/fieldsignal/schemas.py` (pandera on Polars): unique ids, scope bounds, types,
-and a failure date never after the date received.
+a failure date never after the date received, and no personal data left in `description`.
 
 ## Synthetic data and assumptions
 

@@ -47,7 +47,7 @@ solas (5,0 %) no ordenan mejor que el método habitual. Y
 
 ## Demo en vivo
 
-- **App (Streamlit Community Cloud):** [DEMO_URL_P01]
+- **App (Streamlit Community Cloud):** https://fieldsignal.streamlit.app/
 - **Respaldo estático (reporte Quarto en GitHub Pages):**
   https://pedromilla.github.io/field-defect-early-warning/
 
@@ -61,8 +61,8 @@ Ambos leen resultados precalculados de `data/app/` y nunca entrenan. Pasos de de
    combinaciones por prioridad y dice qué pesó en cada una.
 3. **2. Buscar un vehículo:** elige marca, modelo, año y sistema para ver sus quejas mensuales
    contra la banda esperada, sus alertas y su recall.
-4. **3. Mapa de modos de falla:** pasa el mouse por los puntos para leer extractos cortos y
-   redactados, agrupados por modo de falla.
+4. **3. Mapa de modos de falla** (por parecido del texto, no es geográfico): pasa el mouse
+   por los puntos para leer extractos cortos y redactados, agrupados por modo de falla.
 5. **4–5. Anticipación y resultados:** cuánto antes de cada recall apareció la señal y cómo se
    compara cada método con los habituales.
 
@@ -177,6 +177,17 @@ archivos a diario, así que una instantánea posterior da conteos un poco distin
 - **Privacidad:** las narrativas se redactan por reglas (sin modelo NER), así que el proyecto
   nunca republica narrativas completas.
 - **La ponderación por severidad** es una decisión de negocio: no mejora la precisión.
+
+## Cómo aplicarlo en Chile y Latinoamérica
+
+La idea se traslada; los datos cambian. En Chile, SERNAC publica los llamados a revisión como
+alertas de seguridad (la etiqueta para evaluar), pero no encontramos una descarga abierta de
+reclamos: los primeros usuarios serían importadores, distribuidores y flotas con sus propias
+garantías y órdenes de taller. Chile aporta lo que NHTSA no tiene, los vehículos en circulación
+(INE, ANAC), para usar tasas en vez de conteos. Adaptaciones: reglas de privacidad para RUT y
+patentes, un modelo de texto multilingüe, agrupar modelos con pocos reclamos y usar las alertas
+de EE. UU. del mismo modelo global como señal temprana. Propuesta, fuentes y hoja de ruta:
+[`docs/chile_latam.md`](docs/chile_latam.md).
 
 ## Próximos pasos
 

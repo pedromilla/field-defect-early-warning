@@ -35,7 +35,7 @@
 
 ## Live demo
 
-- **App (Streamlit Community Cloud):** [DEMO_URL_P01]
+- **App (Streamlit Community Cloud):** https://fieldsignal.streamlit.app/
 - **Static backup (Quarto report on GitHub Pages):**
   https://pedromilla.github.io/field-defect-early-warning/
 
@@ -50,8 +50,8 @@ Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
    ranks combinations by priority and says what drove each one.
 3. **2. Buscar un vehículo** (find a vehicle): pick make, model, year and system to see its
    monthly complaints against the expected band, its alerts and its recall.
-4. **3. Mapa de modos de falla** (failure-mode map): hover over the dots to read short,
-   redacted excerpts grouped by failure mode.
+4. **3. Mapa de modos de falla** (failure-mode map, by text similarity, not geographic):
+   hover over the dots to read short, redacted excerpts grouped by failure mode.
 5. **4–5. Anticipation and results:** how long before each recall the signal appeared, and how
    each method compares with the usual ones.
 
@@ -162,6 +162,16 @@ files daily, so a later snapshot gives slightly different counts.
 - **Privacy:** narratives are redacted by rules (no NER model), so the project never republishes
   full narratives.
 - **Severity weighting** is a business choice: it does not improve recall precision.
+
+## Applying it in Chile and Latin America
+
+The idea carries over; the data change. In Chile, SERNAC publishes vehicle recalls as safety
+alerts (labels to evaluate against) but no open download of complaints was found, so the first
+users would be importers, distributors and fleets with their own warranty claims and repair
+orders. Chile adds what NHTSA lacks, vehicles in circulation (INE, ANAC), so rates can replace
+counts. Adaptations: privacy rules for RUT and Chilean plates, a multilingual text model,
+pooling sparse models, and US alerts for the same global model as an early signal. Proposal,
+sources and roadmap (in Spanish): [`docs/chile_latam.md`](docs/chile_latam.md).
 
 ## Next steps
 

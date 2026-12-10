@@ -131,7 +131,7 @@ def section_search(d: dict) -> None:
 
 
 def section_map(d: dict) -> None:
-    st.header("3. Mapa de modos de falla")
+    st.header("3. Mapa de modos de falla (por parecido del texto)")
     how_to_read(guide.MAP)
     points = d["failure_map"]
     modes = d["topics"].filter(pl.col("failure_mode")).sort("sample_size", descending=True)
@@ -181,6 +181,11 @@ def section_results(d: dict) -> None:
     st.markdown("**Resumen:**\n" + guide.results_text(d["metrics"]))
 
 
+def section_chile() -> None:
+    st.header("6. ¿Cómo se aplicaría en Chile y Latinoamérica?")
+    st.markdown(guide.CHILE)
+
+
 def main() -> None:
     d = load()
     st.title("FieldSignal: alerta temprana de defectos en campo")
@@ -192,6 +197,7 @@ def main() -> None:
     section_map(d)
     section_leads(d)
     section_results(d)
+    section_chile()
     st.caption(
         "Datos: quejas y recalls de NHTSA ODI (U.S. DOT), dominio público, hasta "
         f"{d['metrics']['last_month']}. Embeddings: all-MiniLM-L6-v2 (Apache 2.0). Código: "

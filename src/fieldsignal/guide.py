@@ -64,6 +64,8 @@ HOW_TO = """**Cómo usarla, en 4 pasos** (unos 5 minutos):
 4. **Anticipación y resultados.** Mira cuánto antes del recall apareció la señal y cómo se
    compara cada método con el habitual.
 
+Al final, la sección 6 propone cómo aplicarlo en Chile y Latinoamérica.
+
 Cada gráfico tiene bajo su título una guía **«Cómo leer y usar este gráfico»**. En todos: pasa
 el mouse para ver valores, arrastra para acercar una zona y haz doble clic para volver."""
 
@@ -108,11 +110,17 @@ evaluación.
 **Cómo usarlo.** Elige marca, modelo, año y sistema en los selectores. Solo aparecen las 2.000
 combinaciones con más quejas, más las priorizadas y las de recalls detectados."""
 
-MAP = """**Qué muestra.** Una muestra de quejas ubicadas en un plano: quejas que describen fallas
-parecidas quedan cerca. Los colores son **modos de falla** encontrados automáticamente en el
-texto; su nombre son las palabras más típicas del grupo (en inglés, como las quejas).
+MAP = """**No es un mapa geográfico.** Es un mapa por parecido del texto: cada punto es una queja
+de la muestra y las que describen fallas parecidas quedan cerca, sin importar dónde ocurrieron
+(por privacidad, el proyecto no usa la ubicación de los conductores). Un modelo de lenguaje
+convierte cada texto en números y UMAP los proyecta en dos dimensiones.
 
-**Cómo leerlo.** Las posiciones no tienen unidades: solo importa la cercanía. Al pasar el mouse
+**Qué muestra.** Los colores son **modos de falla** encontrados automáticamente en el texto, con
+su nombre escrito sobre el grupo: son las palabras más típicas (en inglés, como las quejas).
+
+**Cómo leerlo.** Las posiciones no tienen unidades: solo importa la cercanía. Un grupo compacto
+es un modo de falla bien definido (por ejemplo, la dirección asistida); la nube gris del centro
+son quejas más generales. Al pasar el mouse
 ves el modo de falla, el sistema, el año modelo y un extracto de la queja (máximo 200
 caracteres, sin datos personales). Los puntos grises son otros temas o quejas sin un modo de
 falla claro.
@@ -163,3 +171,24 @@ def results_text(m: dict) -> str:
         "dentro de 6 meses."
     )
     return "\n".join(lines)
+
+
+CHILE = """**La idea funciona igual en Chile:** detectar a tiempo qué combinación de marca, modelo,
+año y sistema acumula más fallas de lo normal. Lo que cambia son los datos.
+
+| Lo que usa el modelo | En EE. UU. (esta demo) | En Chile | En la región |
+|---|---|---|---|
+| Quejas con texto | NHTSA publica cada queja | Reclamos a SERNAC (sin descarga abierta: se piden por Transparencia) y, sobre todo, datos propios: garantías, órdenes de taller, servicio al cliente | Brasil: datos abiertos de consumidor.gov.br |
+| Recalls, para evaluar | Base de NHTSA | Llamados a revisión que SERNAC publica como alertas de seguridad | Brasil (datos abiertos), México (PROFECO), Colombia (SIC) |
+| Vehículos en circulación | No disponible | INE (permisos de circulación) y ANAC (ventas por marca y modelo) | Registros nacionales |
+
+**Qué se adapta:** reglas de privacidad para RUT, patentes y teléfonos +56; un modelo de texto
+multilingüe; tasas por vehículo en circulación en vez de conteos; agrupar modelos y usar
+trimestres cuando hay pocos reclamos; y aprovechar las alertas de EE. UU. del mismo modelo
+global como señal temprana para Chile.
+
+**Quién lo usaría primero:** un importador o una flota (arriendo, logística, minería), que ya
+tiene garantías y mantenciones con textos de técnicos y sabe cuántos vehículos tiene.
+
+Propuesta completa, con fuentes y hoja de ruta:
+[docs/chile_latam.md](https://github.com/pedromilla/field-defect-early-warning/blob/main/docs/chile_latam.md)."""

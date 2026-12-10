@@ -21,9 +21,10 @@ def test_app_renders_every_section_with_the_disclaimer(at: AppTest) -> None:
     assert [h.value for h in at.header] == [
         "1. Qué revisar este mes",
         "2. Buscar un vehículo",
-        "3. Mapa de modos de falla",
+        "3. Mapa de modos de falla (por parecido del texto)",
         "4. ¿Con cuánta anticipación?",
         "5. Resultados contra los métodos habituales",
+        "6. ¿Cómo se aplicaría en Chile y Latinoamérica?",
     ]
     assert "no afirma defectos de ninguna marca" in at.warning[0].value
     labels = [e.label for e in at.expander]

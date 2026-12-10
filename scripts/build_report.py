@@ -95,7 +95,7 @@ def build() -> Path:
         f"en los 12 meses previos, anticipación mediana {num(leads['lead'].median())} meses.",
         "",
         html(charts.dumbbell_figure(leads)),
-        "## Mapa de modos de falla",
+        "## Mapa de modos de falla (por parecido del texto, no geográfico)",
         "",
         guide.MAP.split("**Cómo usarlo.**")[0],
         "",

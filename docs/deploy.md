@@ -7,7 +7,7 @@ Pasos manuales una vez que el repositorio está en GitHub. La app nunca entrena:
 
 1. Entra a <https://share.streamlit.io> con la cuenta de GitHub dueña del repositorio.
 2. **Create app** → **Deploy a public app from GitHub**:
-   - Repository: `[GITHUB_USER]/field-defect-early-warning`, branch `main`.
+   - Repository: `pedromilla/field-defect-early-warning`, branch `main`.
    - Main file path: `app/streamlit_app.py`.
    - App URL: un subdominio corto, por ejemplo `fieldsignal`.
    - **Advanced settings** → Python **3.12**. No se necesitan secretos.
@@ -23,10 +23,10 @@ despierta con la siguiente; el reporte estático de abajo es el respaldo.
 
 1. En el repositorio: **Settings** → **Pages** → **Build and deployment** → Source:
    **GitHub Actions**. Con `gh`:
-   `gh api -X POST repos/[GITHUB_USER]/field-defect-early-warning/pages -f build_type=workflow`.
+   `gh api -X POST repos/pedromilla/field-defect-early-warning/pages -f build_type=workflow`.
 2. **Actions** → **Pages (static Quarto report)** → **Run workflow**. También corre solo en cada
    push a `main` que cambie `data/app/`, el paquete o el script del reporte.
-3. Abre `https://[GITHUB_USER].github.io/field-defect-early-warning/`.
+3. Abre `https://pedromilla.github.io/field-defect-early-warning/`.
 
 Para probarlo en local: `python scripts/build_report.py`, luego `quarto render report` y abre
 `report/_site/index.html` con un servidor local (`python -m http.server -d report/_site`).

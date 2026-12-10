@@ -1,6 +1,6 @@
 # FieldSignal — early warning of field defects from NHTSA complaints
 
-[![CI](https://github.com/[GITHUB_USER]/field-defect-early-warning/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/field-defect-early-warning/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/field-defect-early-warning/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/field-defect-early-warning/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![License: MIT](https://img.shields.io/badge/license-MIT-A4521B)
 
@@ -37,7 +37,7 @@
 
 - **App (Streamlit Community Cloud):** [DEMO_URL_P01]
 - **Static backup (Quarto report on GitHub Pages):**
-  https://[GITHUB_USER].github.io/field-defect-early-warning/
+  https://pedromilla.github.io/field-defect-early-warning/
 
 Both read precomputed results from `data/app/` and never train. The interface is in Spanish.
 Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
@@ -170,4 +170,4 @@ files daily, so a later snapshot gives slightly different counts.
 - NER-based redaction and topic labels reviewed by an engineer (or a small LLM measured with
   kappa).
 
-Code under the [MIT License](LICENSE) © [NOMBRE_APELLIDO]. Data keeps its original license.
+Code under the [MIT License](LICENSE) © Pedro Milla. Data keeps its original license.

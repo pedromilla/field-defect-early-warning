@@ -1,6 +1,6 @@
 # FieldSignal — alerta temprana de defectos en campo con quejas de NHTSA
 
-[![CI](https://github.com/[GITHUB_USER]/field-defect-early-warning/actions/workflows/ci.yml/badge.svg)](https://github.com/[GITHUB_USER]/field-defect-early-warning/actions/workflows/ci.yml)
+[![CI](https://github.com/pedromilla/field-defect-early-warning/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromilla/field-defect-early-warning/actions/workflows/ci.yml)
 ![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-0E5A5C)
 ![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-A4521B)
 
@@ -49,7 +49,7 @@ solas (5,0 %) no ordenan mejor que el método habitual. Y
 
 - **App (Streamlit Community Cloud):** [DEMO_URL_P01]
 - **Respaldo estático (reporte Quarto en GitHub Pages):**
-  https://[GITHUB_USER].github.io/field-defect-early-warning/
+  https://pedromilla.github.io/field-defect-early-warning/
 
 Ambos leen resultados precalculados de `data/app/` y nunca entrenan. Pasos de despliegue:
 [`docs/deploy.md`](docs/deploy.md).
@@ -185,5 +185,5 @@ archivos a diario, así que una instantánea posterior da conteos un poco distin
 - Redacción con NER y etiquetas de temas revisadas por un ingeniero (o un LLM pequeño medido
   con kappa).
 
-Código bajo [licencia MIT](LICENSE) © [NOMBRE_APELLIDO]. Los datos conservan su licencia
+Código bajo [licencia MIT](LICENSE) © Pedro Milla. Los datos conservan su licencia
 original.

@@ -156,6 +156,16 @@ def series_figure(series: pl.DataFrame, recall_month=None, campaign: str | None 
     return _finish(fig)
 
 
+def row_label(vehicle: str, system: str) -> str:
+    """Two-line row label: the vehicle, then its system smaller and muted.
+
+    The fixed two lines keep the rows even on phones; the muted second line ties each system to
+    the vehicle above it instead of to the next row.
+    """
+    style = f"font-size:12px;color:{PALETTE['text_muted']}"
+    return f'{vehicle}<br><span style="{style}">{system}</span>'
+
+
 def heatmap_figure(series: pl.DataFrame, labels: list[str], months: int = 36) -> go.Figure:
     """V1 for the top k: exceso sobre lo esperado (residual) per cell and month, newest right."""
     last = series["month"].max()
@@ -172,7 +182,7 @@ def heatmap_figure(series: pl.DataFrame, labels: list[str], months: int = 36) ->
                 for m in month_axis
             ]
         )
-        y.append("<br>".join(label.rsplit(" · ", 1)))  # vehicle, then system
+        y.append(row_label(*label.rsplit(" · ", 1)))
     fig = go.Figure(
         go.Heatmap(
             z=z,
@@ -196,7 +206,7 @@ def heatmap_figure(series: pl.DataFrame, labels: list[str], months: int = 36) ->
         title=f"Exceso de quejas sobre lo esperado, últimos {months} meses",
         xaxis={"tickformat": "%Y-%m", "showgrid": False},
         yaxis={"autorange": "reversed", "automargin": True, "showgrid": False},
-        height=34 * len(labels) + 110,
+        height=40 * len(labels) + 110,
     )
     return _finish(fig)
 
@@ -298,10 +308,9 @@ def dumbbell_figure(leads: pl.DataFrame, n: int = 40, anonymous: bool = False) -
     """
     rows = leads.sort("recall_month", descending=True).head(n).sort("recall_month")
     labels = [
-        # Two fixed lines (vehicle, then system): the rows stay even and readable on phones.
-        f"#{i + 1} · {r['model_year']}<br>{r['system']}"
+        row_label(f"#{i + 1} · {r['model_year']}", r["system"])
         if anonymous
-        else f"{r['make']} {r['model']} {r['model_year']}<br>{r['system']}"
+        else row_label(f"{r['make']} {r['model']} {r['model_year']}", r["system"])
         for i, r in enumerate(rows.iter_rows(named=True))
     ]
     fig = go.Figure()
@@ -342,11 +351,13 @@ def dumbbell_figure(leads: pl.DataFrame, n: int = 40, anonymous: bool = False) -
     fig.update_layout(
         title="¿Cuánto antes apareció la señal? Recalls detectados",
         xaxis={"title": "Mes", "tickformat": "%Y-%m", "dtick": "M6"},
-        yaxis={"automargin": True},
-        height=40 * len(labels) + 120,
-        legend={"orientation": "h", "y": -0.12},
+        # No row grid: a line between a label's two lines would split the vehicle from its system.
+        yaxis={"automargin": True, "showgrid": False},
+        height=48 * len(labels) + 120,
+        # Legend on top, under the title: below a tall chart a fraction of its height leaves a gap.
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.0, "x": 0, "xanchor": "left"},
     )
-    return _finish(fig)
+    return _finish(fig).update_layout(margin={"t": 96})  # room for title and legend
 
 
 def precision_figure(evaluation: dict, k: int = 25) -> go.Figure:

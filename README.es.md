@@ -11,7 +11,7 @@
 > proyecto **no afirma defectos de ninguna marca ni modelo**. Los extractos de texto tienen como
 > máximo 200 caracteres y se filtran datos personales.
 
-![Demo animada: la app ordena las combinaciones marca-modelo-año-sistema del mes, muestra las quejas mensuales de una celda contra su banda esperada con alertas y recall, el mapa de modos de falla y la anticipación de los recalls detectados.](reports/figures/demo.gif)
+![Demo animada: la app ordena las combinaciones marca-modelo-año-sistema del mes y muestra su exceso de quejas mes a mes, las quejas mensuales de una celda contra su banda esperada con alertas y recall, el mapa de modos de falla y la anticipación de los recalls detectados.](reports/figures/demo.gif)
 
 ## Resumen
 

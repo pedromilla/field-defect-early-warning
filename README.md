@@ -11,7 +11,7 @@
 > project **does not claim that any make or model has a defect**. Text excerpts are at most 200
 > characters and filtered for personal data.
 
-![Animated demo: the app ranks this month's make-model-year-system combinations, shows a cell's monthly complaints against its expected band with alerts and the recall, the failure-mode map and the lead time of detected recalls.](reports/figures/demo.gif)
+![Animated demo: the app ranks this month's make-model-year-system combinations and shows their excess of complaints month by month, a cell's monthly complaints against its expected band with alerts and the recall, the failure-mode map and the lead time of detected recalls.](reports/figures/demo.gif)
 
 ## TL;DR
 

@@ -55,7 +55,8 @@ Deployment steps (in Spanish): [`docs/deploy.md`](docs/deploy.md).
 5. **4–5. Anticipation and results:** how long before each recall the signal appeared, and how
    each method compares with the usual ones.
 
-Every chart has a fold-out guide, «Cómo leer y usar este gráfico» (how to read and use it).
+Each section opens with its conclusion in one sentence. Next to each chart, «Cómo leerlo» (how
+to read it) sums it up in three points and «Más detalle» (more detail) explains it in full.
 
 ## Data and license
 

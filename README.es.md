@@ -66,7 +66,8 @@ Ambos leen resultados precalculados de `data/app/` y nunca entrenan. Pasos de de
 5. **4–5. Anticipación y resultados:** cuánto antes de cada recall apareció la señal y cómo se
    compara cada método con los habituales.
 
-Cada gráfico tiene una guía desplegable, «Cómo leer y usar este gráfico».
+Cada sección empieza con su conclusión en una frase. Junto a cada gráfico, «Cómo leerlo» lo
+resume en tres puntos y «Más detalle» lo explica completo.
 
 ## Datos y licencia
 

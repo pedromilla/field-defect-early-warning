@@ -66,8 +66,9 @@ HOW_TO = """**Cómo usarla, en 4 pasos** (unos 5 minutos):
 
 Al final, la sección 6 propone cómo aplicarlo en Chile y Latinoamérica.
 
-Cada gráfico tiene bajo su título una guía **«Cómo leer y usar este gráfico»**. En todos: pasa
-el mouse para ver valores, arrastra para acercar una zona y haz doble clic para volver."""
+Cada sección abre con su conclusión; al lado del gráfico están los controles, **«Cómo
+leerlo»** y, con un clic, **«Más detalle»**. En los gráficos: pasa el mouse para ver valores,
+arrastra para acercar una zona y haz doble clic para volver."""
 
 GLOSSARY = """- **Combinación o celda:** marca, modelo, año modelo y sistema del vehículo (por
   ejemplo, frenos o dirección), según la clasificación de NHTSA.
@@ -89,7 +90,8 @@ de los datos), ordenadas por **prioridad: probabilidad de recall multiplicada po
 - **Qué pesó:** las tres variables que más subieron la probabilidad de esa combinación.
 
 **El mapa de calor** muestra, para las primeras filas, cuánto se salieron las quejas de lo
-esperado cada mes: cobre, más quejas de lo normal; verde, menos; blanco, lo esperado.
+esperado cada mes: gris, lo esperado o menos; de crema a ciruela oscuro, cada vez más quejas de
+lo normal. Las celdas vacías son meses sin datos.
 
 **Cómo usarlo.** Mueve **«Capacidad de revisión»** a la cantidad que tu equipo puede revisar al
 mes. Para ver el detalle de una combinación, búscala en la sección 2. La tabla se puede
@@ -98,7 +100,7 @@ descargar en CSV."""
 SERIES = """**Qué muestra.** Las quejas de la combinación elegida, mes a mes.
 
 - **Barras grises:** quejas recibidas cada mes.
-- **Línea verde y banda sombreada:** las quejas esperadas y el rango normal (95 %). Una barra
+- **Línea petróleo y banda sombreada:** las quejas esperadas y el rango normal (95 %). Una barra
   por encima de la banda es un mes anormalmente alto.
 - **Triángulos cobre:** meses en alerta, cuando el exceso se acumula varios meses seguidos.
 - **Línea punteada cobre:** el mes en que se reportó el recall, si lo hubo.
@@ -129,7 +131,7 @@ falla claro.
 leyenda oculta un grupo; doble clic deja solo ese."""
 
 LEADS = """**Qué muestra.** Los recalls que el método detectó: cada fila es una combinación con su
-**primera señal** (círculo verde, cuando entró en las {k} primeras del mes) y el **recall**
+**primera señal** (círculo petróleo, cuando entró en las {k} primeras del mes) y el **recall**
 (rombo cobre). La línea entre ambos es la anticipación.
 
 **Cómo leerlo.** Más larga la línea, más tiempo tuvo el equipo para actuar. Solo cuentan
@@ -139,8 +141,9 @@ señales de los 12 meses anteriores al recall.
 puntos para ver fechas y la campaña de recall."""
 
 RESULTS = """**Qué muestra.** De las combinaciones que cada método puso entre las primeras del mes,
-qué proporción tuvo un recall en los 6 meses siguientes, según cuántas revisa el equipo al mes.
-La línea punteada es lo que se obtendría eligiendo al azar.
+qué proporción tuvo un recall en los 6 meses siguientes, para la capacidad de revisión elegida
+(10, 25 o 50 al mes). Cobre es el modelo de este proyecto; gris, los métodos habituales y las
+alertas solas. La línea punteada es lo que se obtendría eligiendo al azar.
 
 **Cómo leerlo.** Más alto es mejor. La prueba es honesta: cada año el modelo se entrenó solo
 con lo que se sabía en enero, y cada combinación se evalúa solo hasta su recall."""
@@ -192,3 +195,34 @@ tiene garantías y mantenciones con textos de técnicos y sabe cuántos vehícul
 
 Propuesta completa, con fuentes y hoja de ruta:
 [docs/chile_latam.md](https://github.com/pedromilla/field-defect-early-warning/blob/main/docs/chile_latam.md)."""
+
+
+# Three short reading tips per section, shown next to the chart (the full texts above stay one
+# click away, under «Más detalle»).
+TIPS = {
+    "topk": [
+        "Cada fila es una combinación de marca, modelo, año y sistema.",
+        "Gris es lo esperado; más oscuro, más quejas de lo normal ese mes.",
+        "La tabla explica qué pesó en la prioridad de cada una.",
+    ],
+    "series": [
+        "Barras: quejas recibidas; línea y banda: lo esperado y su rango normal.",
+        "Triángulos cobre: meses en alerta; línea punteada: el recall.",
+        "Una buena señal temprana son triángulos antes del recall.",
+    ],
+    "map": [
+        "Cada punto es una queja; las cercanas describen fallas parecidas.",
+        "No es un mapa geográfico: los ejes no tienen unidades.",
+        "Pasa el cursor para leer un extracto (máximo 200 caracteres).",
+    ],
+    "leads": [
+        "Cada fila es un recall que el método detectó a tiempo.",
+        "Círculo: primera señal; rombo: el recall.",
+        "Más larga la línea, más tiempo para actuar.",
+    ],
+    "results": [
+        "Más larga es mejor: de las revisadas, cuántas tuvieron recall.",
+        "Cobre es el modelo de este proyecto; gris, los métodos habituales.",
+        "La línea punteada es lo que se obtendría al azar.",
+    ],
+}

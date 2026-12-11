@@ -94,7 +94,7 @@ def build() -> Path:
         f"Método: {charts.METHOD_LABEL['probability']}; {num(leads.height)} recalls detectados "
         f"en los 12 meses previos, anticipación mediana {num(leads['lead'].median())} meses.",
         "",
-        html(charts.dumbbell_figure(leads)),
+        html(charts.dumbbell_figure(leads, n=25)),
         "## Mapa de modos de falla (por parecido del texto, no geográfico)",
         "",
         guide.MAP.split("**Cómo usarlo.**")[0],

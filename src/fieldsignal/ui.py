@@ -7,6 +7,7 @@ titles live in the page, so they wrap on narrow screens instead of being cut off
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from html import escape
@@ -49,6 +50,11 @@ CSS = f"""
 .pm-insight {{ font-size: 1.12rem; margin: 0.2rem 0 0.8rem; }}
 .pm-chart-title {{ font-weight: 600; font-size: 1.12rem; margin: 0.1rem 0 0; }}
 .pm-chart-sub {{ color: {PALETTE["text_muted"]}; margin: 0 0 0.2rem; }}
+[class*="st-key-card-"] table {{ display: block; overflow-x: auto; }}
+[class*="st-key-note-"] {{
+  background: {PANEL["panel"]}; border-left: 4px solid {PALETTE["accent"]}; border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+}}
 """
 
 
@@ -95,7 +101,7 @@ def section_head(number: int, title: str, anchor: str, insight: str = "") -> Non
 
 def columns() -> tuple:
     """Side panel (30 %) and chart (70 %); on phones Streamlit stacks them in this order."""
-    return st.columns([3, 7], gap="large")
+    return st.columns([3, 7], gap="medium")
 
 
 @contextmanager
@@ -110,16 +116,48 @@ def side_panel(key: str, bullets: Iterable[str], detail: str) -> Iterator[None]:
 
 def chart_title(title: str, sub: str = "") -> None:
     """Chart title and subtitle as page text (they wrap; Plotly titles get cut on phones)."""
-    html = f'<p class="pm-chart-title">{escape(title)}</p>'
+    html = f'<p class="pm-chart-title">{escape(title)}</p>' if title else ""
     if sub:
         html += f'<p class="pm-chart-sub">{escape(sub)}</p>'
     st.markdown(html, unsafe_allow_html=True)
 
 
-def plot(fig: go.Figure, zoom: bool = False, key: str | None = None) -> None:
-    """Full-width Plotly chart with the app theme; `zoom` keeps the toolbar (maps, scatters)."""
+def plot(
+    fig: go.Figure,
+    sub: str = "",
+    *,
+    height: int | None = None,
+    zoom: bool = False,
+    key: str | None = None,
+) -> None:
+    """Full-width Plotly chart in the app style.
+
+    The figure's own title (kept for the static report and the PNG figures) moves into the page
+    as chart_title(), so it wraps instead of being cut on phones; the legend goes on top, where
+    it cannot collide with the x-axis title. `zoom` keeps the toolbar (maps, scatters).
+    """
+    title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fig.layout.title.text or "")).strip()
+    if title or sub:
+        chart_title(title, sub)
+    # 14 px keeps axis titles and tick labels inside a phone-wide chart.
+    fig.update_layout(title=None, margin={"t": 16, "l": 8, "r": 8}, font={"size": 14})
+    fig.update_xaxes(automargin=True)
+    fig.update_yaxes(automargin=True)
+    if fig.layout.showlegend is not False:
+        fig.update_layout(
+            legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "xanchor": "left"}
+        )
+    if height:
+        fig.update_layout(height=height)
     config = PLOTLY_CONFIG_ZOOM if zoom else PLOTLY_CONFIG
     st.plotly_chart(fig, width="stretch", theme=None, config=config, key=key)
+
+
+@contextmanager
+def note(key: str) -> Iterator[None]:
+    """A slim note with a copper edge (data notices), styled through st-key-note-*."""
+    with st.container(key=f"note-{key}"):
+        yield
 
 
 def sidebar(name: str, tagline: str, sections: Iterable[tuple[str, str]], note: str) -> None:

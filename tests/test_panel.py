@@ -85,8 +85,11 @@ def _layout_demo() -> None:
         with side, ui.side_panel("demo", ["Una viñeta."], "Texto completo."):
             st.slider("Valor", 0, 10, 5, key="v")
         with main:
-            ui.chart_title("Título del gráfico", "Subtítulo")
-            ui.plot(go.Figure(go.Bar(x=[1, 2], y=[st.session_state["v"], 1])))
+            fig = go.Figure(go.Bar(x=[1, 2], y=[st.session_state["v"], 1], name="barras"))
+            fig.update_layout(title="Título <b>del</b> gráfico", height=500)
+            ui.plot(fig, "Subtítulo", height=320)
+    with ui.note("aviso"):
+        st.markdown("**Aviso.** Texto.")
 
 
 @pytest.mark.filterwarnings("ignore::DeprecationWarning")
@@ -95,5 +98,8 @@ def test_layout_helpers_render() -> None:
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert "pm-hero" in html and 'id="primera"' in html and "<b>12 %</b>" in html
+    assert '<p class="pm-chart-title">Título del gráfico</p>' in html
+    spec = at.get("plotly_chart")[0].proto.spec
+    assert "Título" not in spec and '"height":320' in spec.replace(" ", "")
     at.slider(key="v").set_value(8).run(timeout=30)
     assert not at.exception

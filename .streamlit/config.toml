@@ -1,10 +1,51 @@
-[theme]
-base = "light"
-primaryColor = "#A4521B"
-backgroundColor = "#F2F5F4"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#102A2B"
-font = "sans serif"
+# Panel mode (Paso 8): deeper canvas, white section cards, petrol sidebar, and Fira Sans Extra
+# Condensed served by the app itself (app/static/, SIL OFL 1.1) so every visitor sees it.
+[server]
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#A4521B"
+backgroundColor = "#E6ECEA"
+secondaryBackgroundColor = "#F3F6F5"
+textColor = "#102A2B"
+linkColor = "#A4521B"
+borderColor = "#C9D5D2"
+font = "Fira Sans Extra Condensed"
+headingFont = "Fira Sans Extra Condensed"
+baseFontSize = 17
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+baseRadius = "0.6rem"
+showWidgetBorder = true
+dataframeHeaderBackgroundColor = "#E6ECEA"
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fira-sans-extra-condensed-latin-400-normal.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fira-sans-extra-condensed-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fira-sans-extra-condensed-latin-600-normal.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Fira Sans Extra Condensed"
+url = "app/static/fira-sans-extra-condensed-latin-700-normal.woff2"
+weight = 700
+
+[theme.sidebar]
+backgroundColor = "#0E3B3D"
+secondaryBackgroundColor = "#174B4D"
+textColor = "#E8F0EE"
+primaryColor = "#F2A46B"
+linkColor = "#F2A46B"
+borderColor = "#2C5E60"
